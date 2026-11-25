@@ -63,6 +63,15 @@ python3 build.py mein-projekt --name mein-projekt.html
 | `tools/shots.sh <seite.html> <ordner> [knoten-id]` | Screenshots (Übersicht, Panel, mobil, dunkel; sucht Chrome auch unter `/Applications`) |
 | `python3 -m unittest discover -s tests -v` | Offline-Tests für Build, Beispiele und Werkzeuge |
 
+### Skizzen vom Tablet holen: zwei Wege
+
+| Weg | Wann | Was gebraucht wird |
+|---|---|---|
+| **USB/SSH** (`tools/rm-pull.sh`) | Live-Arbeit, empfohlen | Tablet am Kabel, SSH-Key, `rmc`, python3, Chrome. Kein Cloud-Konto, kein Sync – die Skizze ist sofort da (#2). |
+| **Cloud** (`rmapi`) | Tablet hängt nicht am Kabel | reMarkable-Cloud-Konto und Tablet-Sync. `rmapi` gibt es **nicht** über Homebrew: Homebrew Core hat keine Formel `rmapi`, `brew install rmapi` scheitert. Stattdessen das Binary aus den [Releases](https://github.com/ddvk/rmapi/releases) (zuletzt v0.0.35) nehmen: macOS `rmapi-macos-arm64.zip` (Apple Silicon) bzw. `rmapi-macos-intel.zip` (Intel), Linux `rmapi-linux-amd64.tar.gz` / `rmapi-linux-arm64.tar.gz` – auspacken und `rmapi` in den `PATH` legen. |
+
+Der erste Start von `rmapi` (Einmal-Code vom [my.remarkable.com/generator-device](https://my.remarkable.com/generator-device), dann `rmapi ls` und `rmapi get <pfad>`) steht im Skill unter [Tablet-Werkzeuge](skills/papier-abgleich/SKILL.md).
+
 ## Das Problem
 
 Mit Coding-Agenten entsteht in einem Abend mehr Code, als man in einer Woche lesen kann. Die Tests sind grün und die Commits haben gute Namen, aber auf die Frage *„Was passiert eigentlich, wenn ich den Stift aufsetze?“* hat man keine sichere Antwort mehr. Das Projekt gehört einem nicht mehr.

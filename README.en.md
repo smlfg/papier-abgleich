@@ -67,6 +67,15 @@ python3 build.py my-project --name my-project.html
 | `tools/shots.sh <page.html> <folder> [node-id]` | screenshots (overview, panel, mobile, dark; also checks `/Applications` on macOS) |
 | `python3 -m unittest discover -s tests -v` | offline checks for build, examples and tools |
 
+### Getting sketches off the tablet: two routes
+
+| Route | When | What you need |
+|---|---|---|
+| **USB/SSH** (`tools/rm-pull.sh`) | Live work, recommended | Tablet on the cable, SSH key, `rmc`, python3, Chrome. No cloud account, no sync – the sketch is there immediately (#2). |
+| **Cloud** (`rmapi`) | The tablet isn't on the cable | A reMarkable cloud account and the tablet's sync. `rmapi` is **not** on Homebrew: Homebrew core has no `rmapi` formula, so `brew install rmapi` fails. Take the binary from the [releases](https://github.com/ddvk/rmapi/releases) instead (latest v0.0.35): macOS `rmapi-macos-arm64.zip` (Apple Silicon) or `rmapi-macos-intel.zip` (Intel), Linux `rmapi-linux-amd64.tar.gz` / `rmapi-linux-arm64.tar.gz` – unzip and put `rmapi` on your `PATH`. |
+
+The first start of `rmapi` (one-time code from [my.remarkable.com/generator-device](https://my.remarkable.com/generator-device), then `rmapi ls` and `rmapi get <path>`) is described in the skill under [Tablet tools](skills/papier-abgleich/SKILL.en.md).
+
 ## The problem
 
 With coding agents, one evening produces more code than you can read in a week. The tests are green and the commits have good names, but to the question *“What actually happens when I put the pen down?”* you no longer have a confident answer. The project no longer belongs to you.

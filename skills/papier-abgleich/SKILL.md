@@ -96,6 +96,22 @@ Für die Live-Arbeit am reMarkable (Mensch zeichnet, Agent liest und antwortet).
 
 Auf dem Tablet läuft BusyBox: `head -n 8` statt `head -8`, kein python3 (#4).
 
+### Wege, die Skizzen vom Tablet zu holen
+
+- **USB/SSH (empfohlen für Live-Arbeit, #2):** die Werkzeuge oben. Kein Cloud-Konto, kein Sync, das Tablet hängt am Kabel – die Seite ist sofort da.
+- **Cloud (`rmapi`):** nur wenn das Tablet nicht am Kabel hängt. `rmapi` (Go-Tool für die reMarkable-Cloud-API, gepflegt in [ddvk/rmapi](https://github.com/ddvk/rmapi), zuletzt v0.0.35) braucht ein reMarkable-Cloud-Konto und den Sync des Tablets.
+
+**`rmapi` installieren – nicht über Homebrew.** Homebrew Core hat keine Formel `rmapi`; `brew install rmapi` scheitert mit „No available formula“. Fertige Binaries liegen in den [GitHub-Releases](https://github.com/ddvk/rmapi/releases) – herunterladen, auspacken, `rmapi` in den `PATH` legen:
+
+| Plattform | Datei |
+|---|---|
+| macOS (Apple Silicon) | `rmapi-macos-arm64.zip` |
+| macOS (Intel) | `rmapi-macos-intel.zip` |
+| Linux x86_64 | `rmapi-linux-amd64.tar.gz` |
+| Linux ARM64 | `rmapi-linux-arm64.tar.gz` |
+
+Beim ersten Start fragt `rmapi` den Einmal-Code ab (8 Zeichen, von [my.remarkable.com/generator-device](https://my.remarkable.com/generator-device)); die Tokens landen in `~/.rmapi` (mit `RMAPI_CONFIG` änderbar). Danach `rmapi ls` (Inhalt anzeigen), `rmapi get <pfad>` (Datei holen) und `rmapi mget -o <ziel> <ordner>` (Ordner rekursiv holen). Für Live-Arbeit trotzdem Weg 1: kein Konto, kein Sync, sofort.
+
 ## Qualitätsregeln
 - Nie Fakten, SHAs, Zahlen oder Code erfinden. Lieber „unklar“.
 - Veraltete Dokumente aktiv als veraltet markieren, statt sie zu übernehmen.
