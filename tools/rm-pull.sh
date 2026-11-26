@@ -2,6 +2,8 @@
 # rm-pull.sh "<notebook name>" [outdir]
 # Pulls one notebook live from the reMarkable over USB (SSH 10.11.99.1)
 # and renders every page to SVG + PNG for the agent to read.
+# The tablet shell is BusyBox: only POSIX commands over SSH (head -n 8, not
+# head -8), no python3 on the tablet (#4).
 set -euo pipefail
 NAME="${1:?usage: rm-pull.sh \"<notebook name>\" [outdir]}"
 OUT="${2:-$PWD/papier-pulls/$(echo "$NAME" | tr ' /' '__')}"
@@ -10,6 +12,7 @@ XO=/home/root/.local/share/remarkable/xochitl
 CHROME="${CHROME:-$(command -v google-chrome || command -v chromium || command -v chromium-browser || echo "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")}"
 SSH=(ssh -o BatchMode=yes -o ConnectTimeout=5 "$HOST")
 
+# Everything inside the SSH quotes runs on the tablet: BusyBox only (#4).
 ID=$("${SSH[@]}" "cd $XO && grep -l '\"visibleName\": *\"$NAME\"' *.metadata | xargs -r ls -t | head -n 1" | sed 's/\.metadata$//')
 [ -n "$ID" ] || { echo "Notebook '$NAME' not found on tablet" >&2; exit 1; }
 

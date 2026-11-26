@@ -63,6 +63,8 @@ python3 build.py mein-projekt --name mein-projekt.html
 | `tools/shots.sh <seite.html> <ordner> [knoten-id]` | Screenshots (Übersicht, Panel, mobil, dunkel; sucht Chrome auch unter `/Applications`) |
 | `python3 -m unittest discover -s tests -v` | Offline-Tests für Build, Beispiele und Werkzeuge |
 
+Auf dem Tablet läuft BusyBox: `head -n 8` statt `head -8`, kein python3 (#4).
+
 ## Das Problem
 
 Mit Coding-Agenten entsteht in einem Abend mehr Code, als man in einer Woche lesen kann. Die Tests sind grün und die Commits haben gute Namen, aber auf die Frage *„Was passiert eigentlich, wenn ich den Stift aufsetze?“* hat man keine sichere Antwort mehr. Das Projekt gehört einem nicht mehr.

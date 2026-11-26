@@ -67,6 +67,8 @@ python3 build.py my-project --name my-project.html
 | `tools/shots.sh <page.html> <folder> [node-id]` | screenshots (overview, panel, mobile, dark; also checks `/Applications` on macOS) |
 | `python3 -m unittest discover -s tests -v` | offline checks for build, examples and tools |
 
+The tablet runs BusyBox: `head -n 8` instead of `head -8`, no python3 (#4).
+
 ## The problem
 
 With coding agents, one evening produces more code than you can read in a week. The tests are green and the commits have good names, but to the question *“What actually happens when I put the pen down?”* you no longer have a confident answer. The project no longer belongs to you.
