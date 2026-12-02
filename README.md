@@ -63,6 +63,40 @@ python3 build.py mein-projekt --name mein-projekt.html
 | `tools/shots.sh <seite.html> <ordner> [knoten-id]` | Screenshots (Übersicht, Panel, mobil, dunkel; sucht Chrome auch unter `/Applications`) |
 | `python3 -m unittest discover -s tests -v` | Offline-Tests für Build, Beispiele und Werkzeuge |
 
+### Die Skizze vom reMarkable holen
+
+`build.py` braucht eine fertige PNG. Die Zeichnung kommt per USB vom Tablet – kein Hand-Export, kein Cloud-Sync. Getestet am reMarkable Paper Pro (Firmware 20261009073202, USB-Kabel).
+
+**Einmalig einrichten**
+
+1. Tablet per USB anschließen und entsperren. Das Tablet meldet sich als USB-Netzwerk: Rechner `10.11.99.2`, Tablet `10.11.99.1`, SSH-Port 22 offen.
+2. SSH-Key übertragen: `ssh-copy-id root@10.11.99.1`. Das Passwort steht auf dem Tablet unter *Settings → Help → Copyrights and licenses*.
+3. Werkzeuge auf dem Rechner: `uv tool install rmc` (rmc 0.3.0, rendert `.rm` → SVG) und Chrome oder Chromium für die PNG. Fehlt Chrome: `CHROME=/pfad/zu/chrome`.
+
+**Notizbuch holen**
+
+```bash
+tools/rm-pull.sh "Mein Notizbuch"              # → ./papier-pulls/Mein_Notizbuch/
+tools/rm-pull.sh "Mein Notizbuch" /tmp/skizze   # eigenes Zielverzeichnis
+```
+
+Das Skript findet das Notizbuch über den Namen, holt es per `ssh … tar`, liest die Seitenreihenfolge aus `<id>.content` und rendert jede Seite als `page-01.svg` und `page-01.png`. Die PNG ist das, was `build.py` als `notiz.png` erwartet. `RM_HOST` überschreibt das Tablet (`root@10.11.99.1`).
+
+**Was auf dem Tablet liegt** (`/home/root/.local/share/remarkable/xochitl/`)
+
+| Datei | Inhalt |
+|---|---|
+| `<id>.metadata` | `visibleName` – so wird das Notizbuch gefunden |
+| `<id>.content` | Seitenreihenfolge in `cPages.pages` (`deleted` überspringen) |
+| `<id>/<seiten-id>.rm` | die Stifte der Seite (Format v6) |
+
+**Stolperfallen aus dem Test**
+
+- Auf dem Tablet läuft BusyBox: `head -n 8` funktioniert, `head -8` nicht; es gibt kein python3.
+- Seiten ohne Stifte haben keine `.rm`-Datei – `rm-pull.sh` meldet sie und rendert sie nicht.
+- `rmc`s SVG-`viewBox` schneidet Striche links vom Seitenursprung ab (Baustelle, #3).
+- `rmapi` (Cloud-Weg) gibt es nicht in Homebrew core – der USB-Weg ist der kurze.
+
 ## Das Problem
 
 Mit Coding-Agenten entsteht in einem Abend mehr Code, als man in einer Woche lesen kann. Die Tests sind grün und die Commits haben gute Namen, aber auf die Frage *„Was passiert eigentlich, wenn ich den Stift aufsetze?“* hat man keine sichere Antwort mehr. Das Projekt gehört einem nicht mehr.

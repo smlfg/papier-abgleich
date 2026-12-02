@@ -67,6 +67,40 @@ python3 build.py my-project --name my-project.html
 | `tools/shots.sh <page.html> <folder> [node-id]` | screenshots (overview, panel, mobile, dark; also checks `/Applications` on macOS) |
 | `python3 -m unittest discover -s tests -v` | offline checks for build, examples and tools |
 
+### Getting the sketch off the reMarkable
+
+`build.py` needs a finished PNG. The drawing comes from the tablet over USB – no manual export, no cloud sync. Tested on a reMarkable Paper Pro (firmware 20261009073202, USB cable).
+
+**Set up once**
+
+1. Plug the tablet in via USB and unlock it. The tablet shows up as a USB network: your machine `10.11.99.2`, tablet `10.11.99.1`, SSH port 22 open.
+2. Copy the SSH key once: `ssh-copy-id root@10.11.99.1`. The password is shown on the tablet under *Settings → Help → Copyrights and licenses*.
+3. Tools on your machine: `uv tool install rmc` (rmc 0.3.0 renders `.rm` → SVG) and Chrome or Chromium for the PNG. If Chrome is elsewhere: `CHROME=/path/to/chrome`.
+
+**Pull a notebook**
+
+```bash
+tools/rm-pull.sh "My notebook"              # → ./papier-pulls/My_notebook/
+tools/rm-pull.sh "My notebook" /tmp/sketch   # custom target folder
+```
+
+The script finds the notebook by name, fetches it via `ssh … tar`, reads the page order from `<id>.content` and renders every page as `page-01.svg` and `page-01.png`. That PNG is what `build.py` expects as `notiz.png`. `RM_HOST` overrides the tablet address (`root@10.11.99.1`).
+
+**What lives on the tablet** (`/home/root/.local/share/remarkable/xochitl/`)
+
+| File | Content |
+|---|---|
+| `<id>.metadata` | `visibleName` – how the notebook is found |
+| `<id>.content` | page order in `cPages.pages` (skip `deleted`) |
+| `<id>/<page-id>.rm` | the pen strokes of that page (format v6) |
+
+**Pitfalls seen in the test**
+
+- The tablet runs BusyBox: `head -n 8` works, `head -8` does not; there is no python3.
+- Pages without strokes have no `.rm` file – `rm-pull.sh` reports them and skips them.
+- `rmc`'s SVG-`viewBox` clips strokes left of the page origin (separate issue, #3).
+- `rmapi` (the cloud route) is not in Homebrew core – the USB route is the short one.
+
 ## The problem
 
 With coding agents, one evening produces more code than you can read in a week. The tests are green and the commits have good names, but to the question *“What actually happens when I put the pen down?”* you no longer have a confident answer. The project no longer belongs to you.
