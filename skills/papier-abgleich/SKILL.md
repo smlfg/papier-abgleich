@@ -89,6 +89,18 @@ So lässt sich jeder Punkt prüfen, ohne die Quelle zu öffnen.
 ## Tablet-Werkzeuge (reMarkable über USB)
 Für die Live-Arbeit am reMarkable (Mensch zeichnet, Agent liest und antwortet). Tablet per USB, `root@10.11.99.1`, SSH-Key hinterlegt (#2). Brauchen `rmc` (0.3.0), python3 und Chrome; zum Malen zusätzlich `rmscene` und `HersheyFonts`.
 
+### Skizze holen (USB, #2)
+Getestet am reMarkable Paper Pro (Firmware 20261009073202, USB-Kabel). Kein Hand-Export, kein Cloud-Sync.
+
+1. Tablet per USB anschließen und entsperren. Das Tablet ist ein USB-Netzwerk: Rechner `10.11.99.2`, Tablet `10.11.99.1`, SSH-Port 22 offen.
+2. Einmalig den SSH-Key übertragen: `ssh-copy-id root@10.11.99.1`. Das Passwort steht auf dem Tablet unter *Settings → Help → Copyrights and licenses*.
+3. Auf dem Rechner: `uv tool install rmc` (rmc 0.3.0) und Chrome/Chromium (`CHROME=` überschreibt die Suche, `RMC=` den Pfad zu rmc).
+4. `tools/rm-pull.sh "<Notizbuch>" [ordner]` holt die Seiten als `page-NN.svg` und `page-NN.png`; die PNG ist die `notiz.png` für `build.py`. `RM_HOST=` überschreibt das Tablet.
+
+Quelle nur lesen. Auf dem Tablet liegt alles unter `/home/root/.local/share/remarkable/xochitl/`: `<id>.metadata` (`visibleName`, so wird das Notizbuch gefunden), `<id>.content` (Seitenreihenfolge in `cPages.pages`, `deleted` überspringen) und `<id>/<seiten-id>.rm` (die Stifte der Seite, v6).
+
+Stolperfallen: Seiten ohne Stifte haben keine `.rm` und werden nur gemeldet; `rmc`s SVG-`viewBox` schneidet Striche links vom Seitenursprung ab (#3); `rmapi` (Cloud-Weg) gibt es nicht in Homebrew core, der USB-Weg ist der kurze.
+
 - `tools/rm-pull.sh "<Notizbuch>" [ordner]` holt ein Notizbuch per `ssh … tar` und rendert jede Seite als SVG + PNG. Die Seitenreihenfolge kommt bei jedem Abruf neu aus `.content` (Seiten kommen live dazu). Leere Seiten haben keine `.rm` und werden nur gemeldet. Der viewBox wird gepaddet, damit links nichts abgeschnitten wird (#9, #3).
 - `tools/rm-draw.py <out.rm> <layout.json>` malt Kästen, Linien, Pfeile und Text als echte Stiftstriche in eine `.rm`-Seite. Layout-Format steht im Kopf der Datei (x −700…700, Mitte = 0; y 0…1870). Umlaute werden zu ae/oe/ue.
 - `tools/rm-preview.sh <seite.rm> <ausgabe.png>` zeigt eine Seite vor dem Schreiben als PNG (viewBox `-230 0 460 600`, Chrome headless, `CHROME=` überschreibt die Suche). Erst ansehen, dann aufs Tablet.

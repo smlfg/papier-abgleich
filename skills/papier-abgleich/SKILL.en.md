@@ -94,6 +94,18 @@ This way every point can be checked without opening the source.
 ## Tablet tools (reMarkable over USB)
 For live work on the reMarkable (the human draws, the agent reads and answers). Tablet on USB, `root@10.11.99.1`, SSH key installed (#2). Needs `rmc` (0.3.0), python3 and Chrome; drawing additionally needs `rmscene` and `HersheyFonts`.
 
+### Getting the sketch (USB, #2)
+Tested on a reMarkable Paper Pro (firmware 20261009073202, USB cable). No manual export, no cloud sync.
+
+1. Plug the tablet in via USB and unlock it. The tablet is a USB network: this machine `10.11.99.2`, tablet `10.11.99.1`, SSH port 22 open.
+2. Copy the SSH key once: `ssh-copy-id root@10.11.99.1`. The password is shown on the tablet under *Settings → Help → Copyrights and licenses*.
+3. On your machine: `uv tool install rmc` (rmc 0.3.0) and Chrome/Chromium (`CHROME=` overrides the lookup, `RMC=` the path to rmc).
+4. `tools/rm-pull.sh "<notebook>" [dir]` fetches the pages as `page-NN.svg` and `page-NN.png`; that PNG is the `notiz.png` for `build.py`. `RM_HOST=` overrides the tablet.
+
+Read the source, never write to it. On the tablet everything lives under `/home/root/.local/share/remarkable/xochitl/`: `<id>.metadata` (`visibleName`, how the notebook is found), `<id>.content` (page order in `cPages.pages`, skip `deleted`) and `<id>/<page-id>.rm` (the pen strokes of the page, v6).
+
+Pitfalls: pages without strokes have no `.rm` and are only reported; `rmc`'s SVG-`viewBox` clips strokes left of the page origin (#3); `rmapi` (the cloud route) is not in Homebrew core, the USB route is the short one.
+
 - `tools/rm-pull.sh "<notebook>" [dir]` fetches one notebook via `ssh … tar` and renders every page as SVG + PNG. Page order is re-read from `.content` on every pull (pages get added live). Empty pages have no `.rm` and are only reported. The viewBox is padded so nothing is clipped on the left (#9, #3).
 - `tools/rm-draw.py <out.rm> <layout.json>` draws boxes, lines, arrows and text as real pen strokes into an `.rm` page. The layout format is in the file header (x −700…700, centre = 0; y 0…1870). Umlauts become ae/oe/ue.
 - `tools/rm-preview.sh <page.rm> <out.png>` shows a page as PNG before writing it (viewBox `-230 0 460 600`, headless Chrome, `CHROME=` overrides the lookup). Look first, then write to the tablet.
