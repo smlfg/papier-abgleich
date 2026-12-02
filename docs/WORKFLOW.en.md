@@ -26,7 +26,7 @@ Short and open: "Draw how you think the system works – from input to output, w
 
 ### 1. Secure and confirm the source
 - Fetch the most recent handwritten page (e.g. tablet sync, read-only) and render it.
-- **Confirm the page with the human** before reading it. Do not guess which note is meant; name the notebook, the page, and the modification time.
+- **Confirm the page with the human** before reading it. Do not guess which note is meant; name the notebook, the page id, and the modification time. Page numbers shift as soon as a page is added on the device (#8).
 - Personal notes (feelings, self-doubt) do not belong in the comparison. They are addressed, but not published.
 
 ### 2. Transcription
@@ -50,7 +50,7 @@ Each sketch point gets exactly one status:
 | **partial** (`teilweise`) | the core is right, the details differ |
 | **unclear** (`unklar`) | not provable, ask the human |
 
-For every point: fact in 1–3 sentences, **evidence** (file:line + link, commit link, or session time), numbers where available, affected rules/guards, open questions.
+For every point: fact in 1–3 sentences, **evidence** (file:line + link, commit link, or session time), numbers where available, affected rules/guards, open questions. A tablet page is evidenced with its page id, not with the page number (#8).
 
 **Evidence model (mandatory):** every fact with a verbatim quote of the source plus a marker:
 - `BELEGT` (verified in code): proven in the code or commit
@@ -85,7 +85,8 @@ This way every point can be checked without opening the source.
 ## Tablet tools (reMarkable over USB)
 For live work on the reMarkable (the human draws, the agent reads and answers). Tablet on USB, `root@10.11.99.1`, SSH key installed (#2). Needs `rmc` (0.3.0), python3 and Chrome; drawing additionally needs `rmscene` and `HersheyFonts`.
 
-- `tools/rm-pull.sh "<notebook>" [dir]` fetches one notebook via `ssh … tar` and renders every page as SVG + PNG. Page order is re-read from `.content` on every pull (pages get added live). Empty pages have no `.rm` and are only reported. The viewBox is padded so nothing is clipped on the left (#9, #3).
+- `tools/rm-pull.sh "<notebook>" [dir]` fetches one notebook via `ssh … tar` and renders every page as SVG + PNG. Page order is re-read from `.content` on every pull, nothing is cached in between: pages get added or removed live, so page numbers shift (#8). Empty pages have no `.rm` and are only reported. The viewBox is padded so nothing is clipped on the left (#9, #3).
+- **Evidence cites the page id, not the page number**: `rm-pull.sh` prints the page id on every line (`[id=…]`) and writes the manifest to `pages.tsv` (number, page id, status, file). In `flow.json`, `belege[].quelle` holds the page id (e.g. `rm-page 1a2b3c4d`) – a page number only holds for the pull it was measured in (#8).
 - `tools/rm-draw.py <out.rm> <layout.json>` draws boxes, lines, arrows and text as real pen strokes into an `.rm` page. The layout format is in the file header (x −700…700, centre = 0; y 0…1870). Umlauts become ae/oe/ue.
 - `tools/rm-preview.sh <page.rm> <out.png>` shows a page as PNG before writing it (viewBox `-230 0 460 600`, headless Chrome, `CHROME=` overrides the lookup). Look first, then write to the tablet.
 - `tools/rm-push.sh "<notebook>" <page number> <file.rm>` writes a page back to the tablet, but only onto an **empty** page (no `.rm` or at most 500 bytes); otherwise it aborts and prints the size. The page number counts from 1 and is mapped to the page id via `.content` on every call. A backup goes to `/home/root/<page-id>.rm.bak` first. Afterwards `xochitl` restarts: the UI reloads for about 10 s, so announce it and never do it while the human is writing. Success only when `xochitl` is active and the byte size on the tablet equals the local one (#5, #7).

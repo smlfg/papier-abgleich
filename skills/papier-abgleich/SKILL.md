@@ -33,7 +33,7 @@ Kurz und offen: „Zeichne, wie das System deiner Meinung nach funktioniert – 
 
 ### 1. Quelle sichern und bestätigen
 - Neueste handschriftliche Seite holen (z. B. Tablet-Sync, nur lesend) und rendern.
-- **Seite mit dem Menschen bestätigen**, bevor gelesen wird. Nicht raten, welche Notiz gemeint ist; Notizbuchname, Seite und Änderungszeit nennen.
+- **Seite mit dem Menschen bestätigen**, bevor gelesen wird. Nicht raten, welche Notiz gemeint ist; Notizbuchname, Seiten-ID und Änderungszeit nennen. Die Seitennummer verschiebt sich, sobald auf dem Gerät eine Seite dazukommt (#8).
 - Persönliche Notizen (Gefühle, Selbstzweifel) gehören nicht in den Abgleich. Sie werden angesprochen, aber nicht veröffentlicht.
 
 ### 2. Abschrift
@@ -57,7 +57,7 @@ Jeder Skizzen-Punkt bekommt genau einen Status:
 | **teilweise** | Kern stimmt, Details weichen ab |
 | **unklar** | nicht belegbar, Mensch fragen |
 
-Zu jedem Punkt: Fakt in 1–3 Sätzen, **Beleg** (Datei:Zeile + Link, Commit-Link oder Session-Zeit), Zahlen falls vorhanden, betroffene Regeln/Guards, offene Fragen.
+Zu jedem Punkt: Fakt in 1–3 Sätzen, **Beleg** (Datei:Zeile + Link, Commit-Link oder Session-Zeit), Zahlen falls vorhanden, betroffene Regeln/Guards, offene Fragen. Eine Tablet-Seite wird mit der Seiten-ID belegt, nicht mit der Seitennummer (#8).
 
 **Belegmodell (Pflicht):** jeder Fakt mit wörtlichem Zitat der Belegstelle plus Marker:
 - `BELEGT` – im Code/Commit nachgewiesen
@@ -89,7 +89,8 @@ So lässt sich jeder Punkt prüfen, ohne die Quelle zu öffnen.
 ## Tablet-Werkzeuge (reMarkable über USB)
 Für die Live-Arbeit am reMarkable (Mensch zeichnet, Agent liest und antwortet). Tablet per USB, `root@10.11.99.1`, SSH-Key hinterlegt (#2). Brauchen `rmc` (0.3.0), python3 und Chrome; zum Malen zusätzlich `rmscene` und `HersheyFonts`.
 
-- `tools/rm-pull.sh "<Notizbuch>" [ordner]` holt ein Notizbuch per `ssh … tar` und rendert jede Seite als SVG + PNG. Die Seitenreihenfolge kommt bei jedem Abruf neu aus `.content` (Seiten kommen live dazu). Leere Seiten haben keine `.rm` und werden nur gemeldet. Der viewBox wird gepaddet, damit links nichts abgeschnitten wird (#9, #3).
+- `tools/rm-pull.sh "<Notizbuch>" [ordner]` holt ein Notizbuch per `ssh … tar` und rendert jede Seite als SVG + PNG. Die Seitenreihenfolge kommt bei jedem Abruf neu aus `.content`, dazwischen wird nichts zwischengespeichert: Seiten kommen live dazu oder fallen weg, Seitennummern verschieben sich also (#8). Leere Seiten haben keine `.rm` und werden nur gemeldet. Der viewBox wird gepaddet, damit links nichts abgeschnitten wird (#9, #3).
+- **Belege mit der Seiten-ID, nicht mit der Seitennummer**: `rm-pull.sh` nennt in jeder Zeile die Seiten-ID (`[id=…]`) und schreibt das Manifest nach `pages.tsv` (Nummer, Seiten-ID, Status, Datei). In `flow.json` gehört in `belege[].quelle` die Seiten-ID (z. B. `rm-Seite 1a2b3c4d`) – eine Seitennummer gilt nur für den Pull, bei dem sie gemessen wurde (#8).
 - `tools/rm-draw.py <out.rm> <layout.json>` malt Kästen, Linien, Pfeile und Text als echte Stiftstriche in eine `.rm`-Seite. Layout-Format steht im Kopf der Datei (x −700…700, Mitte = 0; y 0…1870). Umlaute werden zu ae/oe/ue.
 - `tools/rm-preview.sh <seite.rm> <ausgabe.png>` zeigt eine Seite vor dem Schreiben als PNG (viewBox `-230 0 460 600`, Chrome headless, `CHROME=` überschreibt die Suche). Erst ansehen, dann aufs Tablet.
 - `tools/rm-push.sh "<Notizbuch>" <Seitennummer> <datei.rm>` schreibt eine Seite zurück aufs Tablet, aber nur auf eine **leere** Seite (keine `.rm` oder höchstens 500 Bytes), sonst Abbruch mit Byte-Größe. Die Seitennummer zählt ab 1 und wird bei jedem Aufruf neu über `.content` auf die Seiten-ID abgebildet. Vorher Backup nach `/home/root/<seiten-id>.rm.bak`. Danach startet `xochitl` neu: Oberfläche lädt ca. 10 s neu, also erst ankündigen und nicht, während der Mensch schreibt. Erfolg nur, wenn `xochitl` aktiv ist und die Byte-Größe auf dem Tablet der lokalen entspricht (#5, #7).
